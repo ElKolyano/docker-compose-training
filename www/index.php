@@ -17,6 +17,8 @@
 
 
     <?php
+    mysqli_report(MYSQLI_REPORT_OFF);
+
     $conn = mysqli_connect('db', 'user', 'test', 'myDb');
 
     if (mysqli_connect_errno()) {
@@ -31,7 +33,7 @@
 
     echo '<table class="table table-striped">';
     echo '<thead><tr><th></th><th>id</th><th>name</th></tr></thead>';
-    while($value = $result->fetch_array())
+    while($value = $result->fetch_assoc())
     {
         echo '<tr>';
         echo '<td><a href="#"><span class="glyphicon glyphicon-search"></span></a></td>';
