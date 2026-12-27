@@ -10,7 +10,10 @@ services:
         networks:
             - default
         depends_on:
-            - db
+            db:
+                condition: service_healthy
+            postgresql:
+                condition: service_healthy
     db:
         image: mysql:5.7
         ports: 
@@ -25,6 +28,28 @@ services:
             - persistent:/var/lib/mysql
         networks:
             - default
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uuser", "-ptest"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+    postgresql:
+        image: elkolyano/postgres-training:1.0
+        ports:
+            - "5432:5432"
+        environment:
+            POSTGRES_DB: myDb
+            POSTGRES_USER: user
+            POSTGRES_PASSWORD: test
+        volumes:
+            - pg_data:/var/lib/postgresql/data
+        networks:
+            - default
+        healthcheck:
+            test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "user", "-d", "myDb"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
     phpmyadmin:
         image: phpmyadmin
         links: 
@@ -38,3 +63,4 @@ services:
 
 volumes:
     persistent:
+    pg_data:
