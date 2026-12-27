@@ -16,6 +16,8 @@
         <h1>Hi! I'm happy</h1>
 
 
+    <h2>MySQL</h2>
+
     <?php
     mysqli_report(MYSQLI_REPORT_OFF);
 
@@ -48,6 +50,36 @@
     $result->close();
 
     mysqli_close($conn);
+
+    ?>
+
+    <h2>PostgreSQL</h2>
+
+    <?php
+    $pg = pg_connect('host=postgresql port=5432 dbname=myDb user=user password=test');
+
+    if (!$pg) {
+      echo "Failed to connect to PostgreSQL";
+      exit();
+    }
+
+    $result = pg_query($pg, 'SELECT id, name FROM person ORDER BY id');
+
+    echo '<table class="table table-striped">';
+    echo '<thead><tr><th></th><th>id</th><th>name</th></tr></thead>';
+    while($row = pg_fetch_assoc($result))
+    {
+        echo '<tr>';
+        echo '<td><a href="#"><span class="glyphicon glyphicon-search"></span></a></td>';
+        foreach($row as $element){
+            echo '<td>' . htmlspecialchars($element) . '</td>';
+        }
+
+        echo '</tr>';
+    }
+    echo '</table>';
+
+    pg_close($pg);
 
     ?>
     </div>
